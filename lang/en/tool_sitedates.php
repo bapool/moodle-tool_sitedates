@@ -26,6 +26,9 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Site Course Dates';
 $string['sitedates'] = 'Site Course Dates';
+$string['selectscope'] = 'Apply to';
+$string['selectscope_help'] = 'Choose "Entire Site" to update all courses, or select a category to update only the courses within that category (and any of its sub-categories).';
+$string['entiresite'] = 'Entire Site';
 $string['semester1date'] = 'Semester 1 & All Year start date';
 $string['semester2date'] = 'Semester 2 start date';
 $string['semester1date_help'] = 'Start date for all courses except those with "Sem 2" in the title. Default is 2nd Monday of August.';

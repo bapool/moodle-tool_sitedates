@@ -37,21 +37,58 @@ class update_form extends \moodleform {
      * Define the form
      */
     public function definition() {
+        global $DB;
+
         $mform = $this->_form;
 
-        // Calculate default dates (2nd Monday of August and January)
+        // --- Scope selector ---
+        $options = [0 => get_string('entiresite', 'tool_sitedates')];
+
+        // Get depth-1 categories, sorted by name.
+        $depth1cats = $DB->get_records_select(
+            'course_categories',
+            'depth = 1',
+            null,
+            'name ASC',
+            'id, name, parent, depth'
+        );
+
+        foreach ($depth1cats as $cat) {
+            $options[$cat->id] = $cat->name;
+
+            // Get depth-2 children of this category.
+            $depth2cats = $DB->get_records_select(
+                'course_categories',
+                'depth = 2 AND parent = :parent',
+                ['parent' => $cat->id],
+                'name ASC',
+                'id, name, parent, depth'
+            );
+
+            foreach ($depth2cats as $subcat) {
+                // Em-dash indent to visually show hierarchy.
+                $options[$subcat->id] = '— ' . $subcat->name;
+            }
+        }
+
+        $mform->addElement('select', 'categoryid',
+                           get_string('selectscope', 'tool_sitedates'), $options);
+        $mform->setDefault('categoryid', 0);
+        $mform->addHelpButton('categoryid', 'selectscope', 'tool_sitedates');
+
+        // --- Calculate default dates (2nd Monday of August and January) ---
         $semester1default = $this->get_second_monday(8); // August
         $semester2default = $this->get_second_monday(1); // January
 
         // Semester 1 date
-        $mform->addElement('date_selector', 'semester1date', 
-                          get_string('semester1date', 'tool_sitedates'));
+        $mform->addElement('date_selector', 'semester1date',
+                           get_string('semester1date', 'tool_sitedates'));
         $mform->setDefault('semester1date', $semester1default);
         $mform->addHelpButton('semester1date', 'semester1date', 'tool_sitedates');
 
         // Semester 2 date
-        $mform->addElement('date_selector', 'semester2date', 
-                          get_string('semester2date', 'tool_sitedates'));
+        $mform->addElement('date_selector', 'semester2date',
+                           get_string('semester2date', 'tool_sitedates'));
         $mform->setDefault('semester2date', $semester2default);
         $mform->addHelpButton('semester2date', 'semester2date', 'tool_sitedates');
 
@@ -67,36 +104,36 @@ class update_form extends \moodleform {
      */
     private function get_second_monday($month) {
         $year = date('Y');
-        
-        // If we're past August, use next year for August (Semester 1)
+
+        // If we're past August, use next year for August (Semester 1).
         if ($month == 8 && date('n') >= 8) {
             $year++;
         }
-        
-        // If we're past January but before August, use current year for January (Semester 2)
-        // Otherwise use next year
+
+        // If we're past January but before August, use current year for January (Semester 2).
+        // Otherwise use next year.
         if ($month == 1 && date('n') < 8) {
-            // Keep current year - we're in Semester 2
+            // Keep current year - we're in Semester 2.
         } else if ($month == 1) {
             $year++;
         }
-        
-        // Find first day of the month
+
+        // Find first day of the month.
         $firstday = mktime(0, 0, 0, $month, 1, $year);
-        $firstweekday = date('w', $firstday); // 0 (Sunday) through 6 (Saturday)
-        
-        // Calculate days until first Monday (1 = Monday)
+        $firstweekday = date('w', $firstday); // 0 (Sunday) through 6 (Saturday).
+
+        // Calculate days until first Monday (1 = Monday).
         if ($firstweekday == 1) {
-            $daystomonday = 0; // First day IS Monday
+            $daystomonday = 0; // First day IS Monday.
         } else if ($firstweekday == 0) {
-            $daystomonday = 1; // First day is Sunday, Monday is next day
+            $daystomonday = 1; // First day is Sunday, Monday is next day.
         } else {
-            $daystomonday = 8 - $firstweekday; // Days until next Monday
+            $daystomonday = 8 - $firstweekday; // Days until next Monday.
         }
-        
-        // Second Monday is first Monday + 7 days
+
+        // Second Monday is first Monday + 7 days.
         $secondmonday = mktime(0, 0, 0, $month, 1 + $daystomonday + 7, $year);
-        
+
         return $secondmonday;
     }
 }

@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tool_sitedates';
-$plugin->version = 2026021300;  // YYYYMMDDXX format
+$plugin->version = 2026022300;  // YYYYMMDDXX format
 $plugin->requires = 2024042200; // Moodle 4.5 minimum
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '1.0.2';
+$plugin->release = '1.1.0';

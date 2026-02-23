@@ -38,19 +38,19 @@ $PAGE->set_heading(get_string('pluginname', 'tool_sitedates'));
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('pluginname', 'tool_sitedates'));
 
-// Create form instance - Moodle will autoload the class
+// Create form instance.
 $form = new \tool_sitedates\form\update_form();
 
 if ($form->is_cancelled()) {
     redirect(new moodle_url('/admin/tool/sitedates/index.php'));
 } else if ($data = $form->get_data()) {
-    // Confirm sesskey for security
+    // Confirm sesskey for security.
     require_sesskey();
-    
-    // Process the form - Moodle will autoload the class
+
+    // Process the form.
     $processor = new \tool_sitedates\processor();
-    $result = $processor->update_courses($data->semester1date, $data->semester2date);
-    
+    $result = $processor->update_courses($data->semester1date, $data->semester2date, (int)$data->categoryid);
+
     echo $OUTPUT->notification(get_string('updatecomplete', 'tool_sitedates', $result), 'notifysuccess');
 }
 
